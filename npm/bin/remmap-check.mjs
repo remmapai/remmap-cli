@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // remmap-check CLI. Exit codes: 0 = success / score meets --min-score,
 // 1 = score below --min-score, 2 = input, network or service error.
-import { audit, fix, initSurface, safeWriteFiles, RemmapError, SURFACES, VERSION } from "../src/client.mjs";
+import { audit, baselineCheck, fix, initSurface, safeWriteFiles, RemmapError, SURFACES, VERSION } from "../src/client.mjs";
 
 export const EXIT_OK = 0;
 export const EXIT_BELOW = 1;
@@ -11,13 +11,14 @@ const HELP = `remmap-check ${VERSION} - thin client for RemMap Check (https://ch
 
 Usage:
   remmap-check audit <target> [--json] [--min-score N] [--endpoint URL] [--timeout S]
+  remmap-check baseline <url-or-file> [--json] [--query KEYWORD] [--endpoint URL] [--timeout S]
   remmap-check fix [target] [--surface auto|website|api|mcp|a2a|repo] [--write DIR] [--dry-run] [--no-overwrite] [--json]
   remmap-check init [--surface repo|api|mcp|a2a|auto] [--name NAME] [--description DESC] [--write DIR] [--dry-run] [--json]
 
 Exit codes: 0 success, 1 score below --min-score, 2 input/network/service error.
 `;
 
-const VALUE_OPTS = new Set(["surface", "write", "min-score", "endpoint", "timeout", "name", "description"]);
+const VALUE_OPTS = new Set(["surface", "write", "min-score", "endpoint", "timeout", "name", "description", "query"]);
 const BOOL_OPTS = new Set(["json", "dry-run", "no-overwrite", "help", "version"]);
 
 class UsageError extends Error {}
@@ -98,13 +99,36 @@ export async function run(argv) {
   if (opts.version) { console.log(`remmap-check ${VERSION}`); return EXIT_OK; }
   const command = positional[0];
   if (opts.help || !command) { console.log(HELP); return opts.help ? EXIT_OK : EXIT_ERROR; }
-  if (!["audit", "fix", "init"].includes(command)) { console.error(`remmap-check: error: unknown command ${command}`); return EXIT_ERROR; }
+  if (!["audit", "baseline", "fix", "init"].includes(command)) { console.error(`remmap-check: error: unknown command ${command}`); return EXIT_ERROR; }
   try {
     const timeout = opts.timeout !== undefined ? num(opts.timeout, "--timeout") : 60;
     const endpoint = opts.endpoint;
     if (opts.surface !== undefined && !SURFACES.includes(String(opts.surface).toLowerCase())) {
       throw new UsageError(`argument --surface: invalid choice: ${opts.surface} (choose from ${SURFACES.join(", ")})`);
     }
+
+    if (command === "baseline") {
+      const target = positional[1];
+      if (!target) throw new UsageError("baseline requires <url-or-file>");
+      if (positional.length > 2) throw new UsageError("unexpected extra arguments");
+      const report = await baselineCheck(target, { query: opts.query, endpoint, timeout });
+      const verdict = String(report.verdict || "fail").toLowerCase();
+      if (opts.json) {
+        console.log(dump(report));
+      } else {
+        console.log("RemMap Baseline: " + (report.target_host || target));
+        console.log("Verdict: " + verdict.toUpperCase());
+        for (const c of (report.checks || [])) {
+          console.log("  [" + String(c.status || "").toUpperCase() + "] " + c.label + ": " + c.summary);
+        }
+        if (report.attestation && report.attestation.signature) {
+          console.log("Attestation (" + report.attestation.alg + "): " + report.attestation.signature.slice(0, 16) + "...");
+          console.log("Badge: " + report.attestation.badge_url);
+        }
+      }
+      return verdict === "fail" ? EXIT_BELOW : EXIT_OK;
+    }
+
     if (command === "audit") {
       const target = positional[1];
       if (!target) throw new UsageError("audit requires a target");
