@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 export const DEFAULT_ENDPOINT = "https://check.remmap.com";
 export const DEFAULT_BASELINE_ENDPOINT = "https://remmap.com";
 export const SURFACES = ["auto", "website", "api", "mcp", "a2a", "repo"];
