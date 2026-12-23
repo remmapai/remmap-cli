@@ -57,3 +57,12 @@ See also [remmap-readiness-action](https://github.com/remmapai/remmap-readiness-
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Baseline Security Check
+
+Run RemMap's one-call baseline security check against any public URL/domain or local MCP/A2A/prompt file (calls https://remmap.com/api/baseline-check):
+
+    remmap-check baseline https://example.com
+    remmap-check baseline ./mcp-tools.json --json
+
+Exit codes: 0 for pass or warn, 1 for fail, 2 for input/network error.
