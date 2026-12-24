@@ -1,5 +1,11 @@
 # remmap-cli
 
+[![PyPI](https://img.shields.io/pypi/v/remmap-check.svg)](https://pypi.org/project/remmap-check/)
+[![npm](https://img.shields.io/npm/v/@remmap/check.svg)](https://www.npmjs.com/package/@remmap/check)
+[![Publish to PyPI](https://github.com/remmapai/remmap-cli/actions/workflows/publish-pypi.yml/badge.svg)](https://github.com/remmapai/remmap-cli/actions/workflows/publish-pypi.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![RemMap](https://img.shields.io/badge/RemMap-remmap.com%2Ftools-0b7285.svg)](https://remmap.com/tools)
+
 Open-source, zero-dependency thin clients for [RemMap Check](https://check.remmap.com): audit, fix and verify how ready a project is for AI agents, across websites, APIs/OpenAPI, MCP servers, A2A agent cards, and code repos/CLIs.
 
 All scores, grades and fix files come from the RemMap Check service. The clients contain no scoring logic.
@@ -8,7 +14,34 @@ All scores, grades and fix files come from the RemMap Check service. The clients
 |---|---|---|
 | Python `remmap-check` (CLI + SDK) | [`python/`](python/) | `pip install remmap-check` or `uvx remmap-check` |
 | Node `@remmap/check` (CLI + ESM SDK) | [`npm/`](npm/) | `npx @remmap/check` |
-| GitHub Action `remmap-check-action` | [`action.yml`](action.yml) | `uses: remmapai/remmap-cli@v0` |
+| GitHub Action `remmap-check-action` | [`action.yml`](action.yml) | `uses: remmapai/remmap-cli@v0.3.0` |
+
+**More from RemMap:** [Tools](https://remmap.com/tools) · [Threat feed](https://remmap.com/threats) · [Crosswalk drift report](https://remmap.com/reports/crosswalk-drift) · [remmap.com](https://remmap.com)
+
+## 30-second quickstart
+
+~~~bash
+# Python
+pip install remmap-check
+remmap-check audit example.com
+remmap-check baseline example.com
+remmap-check lint .
+
+# Node.js
+npx @remmap/check audit example.com
+~~~
+
+On macOS/Linux you can also install with Homebrew, and on Windows with Scoop:
+
+~~~bash
+brew install remmapai/tap/remmap-check
+~~~
+
+~~~powershell
+scoop bucket add remmap https://github.com/remmapai/scoop-bucket
+scoop install remmap/remmap-check
+~~~
+
 
 ## Commands (identical in Python and Node)
 
@@ -27,7 +60,7 @@ Writes are confined to the `--write` directory: absolute paths, `..` segments, `
 ## GitHub Action
 
 ```yaml
-- uses: remmapai/remmap-cli@v0
+- uses: remmapai/remmap-cli@v0.3.0
   with:
     target: example.com
     min-score: "80"
@@ -50,6 +83,8 @@ See also [remmap-readiness-action](https://github.com/remmapai/remmap-readiness-
 ## Links
 
 - RemMap: https://remmap.com
+- Tools: https://remmap.com/tools
+- Threat feed: https://remmap.com/threats
 - Source: https://github.com/remmapai/remmap-cli
 - X: [@remmapai](https://x.com/remmapai)
 - Contact: contact@remmap.com
